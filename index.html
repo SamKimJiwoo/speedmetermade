@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CYBERPUNK SPEEDOMETER</title>
+    <title>CYBERPUNK NAVI HUD</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Noto+Sans+KR:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -14,7 +14,7 @@
         }
         body {
             margin: 0;
-            padding: 12px;
+            padding: 10px 12px;
             background-color: #05050a;
             color: #00ffcc;
             font-family: 'Orbitron', 'Noto Sans KR', sans-serif;
@@ -33,34 +33,63 @@
             display: block;
             position: absolute;
             inset: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
-                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.05));
             z-index: 999;
             background-size: 100% 4px, 6px 100%;
             pointer-events: none;
         }
 
+        /* 최상단 상태바 (시계 + 시스템 타이틀) */
+        .top-header {
+            width: 100%;
+            max-width: 450px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 4px 6px;
+            z-index: 10;
+            border-bottom: 1px solid rgba(0, 255, 204, 0.2);
+        }
+
+        .sys-badge {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            color: #ff0055;
+            text-shadow: 0 0 6px #ff0055;
+        }
+
+        #clock {
+            font-size: 13px;
+            font-weight: 700;
+            color: #00ffcc;
+            letter-spacing: 1.5px;
+            text-shadow: 0 0 8px rgba(0, 255, 204, 0.6);
+            font-variant-numeric: tabular-nums;
+        }
+
         /* 상단 설정 버튼 바 */
         .controls {
             display: flex;
-            gap: 6px;
+            gap: 5px;
             z-index: 10;
             width: 100%;
             max-width: 450px;
             justify-content: center;
             flex-wrap: wrap;
+            margin-top: 6px;
         }
 
         .cyber-btn {
             background: rgba(0, 255, 204, 0.08);
             border: 1px solid #00ffcc;
             color: #00ffcc;
-            font-family: 'Orbitron', sans-serif;
+            font-family: 'Orbitron', 'Noto Sans KR', sans-serif;
             font-size: 10px;
-            padding: 7px 9px;
+            padding: 6px 8px;
             cursor: pointer;
             text-shadow: 0 0 5px #00ffcc;
-            box-shadow: 0 0 8px rgba(0, 255, 204, 0.2);
+            box-shadow: 0 0 8px rgba(0, 255, 204, 0.15);
             transition: 0.2s;
         }
 
@@ -71,7 +100,7 @@
 
         .cyber-btn.off {
             border-color: #555577;
-            color: #555577;
+            color: #777799;
             text-shadow: none;
             box-shadow: none;
         }
@@ -82,20 +111,20 @@
             text-shadow: 0 0 5px #ff0055;
         }
 
-        /* 위로 붕 뜨는 플로팅 경고 배너 (이모지 없음) */
+        /* 위로 붕 뜨는 플로팅 경고 배너 (과속 경고) */
         #floating-warning {
             position: fixed;
-            top: 56px;
+            top: 82px;
             left: 50%;
             transform: translate(-50%, -18px);
-            background: rgba(25, 0, 8, 0.94);
+            background: rgba(25, 0, 8, 0.95);
             border: 1.5px solid #ff0033;
             color: #ff2a55;
             font-family: 'Noto Sans KR', sans-serif;
             font-size: 13px;
             font-weight: 700;
             letter-spacing: 0.5px;
-            padding: 10px 20px;
+            padding: 9px 18px;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 18px rgba(255, 0, 51, 0.65);
             text-shadow: 0 0 8px rgba(255, 0, 51, 0.8);
             z-index: 1500;
@@ -110,11 +139,37 @@
             transform: translate(-50%, 0);
         }
 
+        /* 스쿨존 진입 알림 배너 */
+        #school-banner {
+            position: fixed;
+            top: 124px;
+            left: 50%;
+            transform: translate(-50%, -12px);
+            background: rgba(35, 18, 0, 0.95);
+            border: 1.5px solid #ff9900;
+            color: #ffbb33;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 8px 16px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8), 0 0 14px rgba(255, 153, 0, 0.55);
+            z-index: 1490;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        body.school-zone-active #school-banner {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
         /* 중앙 원형 아날로그 + 디지털 계기판 */
         .gauge-wrapper {
             position: relative;
-            width: 265px;
-            height: 265px;
+            width: 245px;
+            height: 245px;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -139,7 +194,6 @@
             filter: drop-shadow(0 0 8px #ff0055);
         }
 
-        /* 원형 계기판 내부 디지털 readout */
         .digital-center {
             position: absolute;
             display: flex;
@@ -156,12 +210,12 @@
             font-size: 9px;
             letter-spacing: 2px;
             color: #ff0055;
-            margin-bottom: 3px;
+            margin-bottom: 2px;
             text-shadow: 0 0 8px #ff0055;
         }
 
         #speed {
-            font-size: 48px;
+            font-size: 44px;
             font-weight: 900;
             color: #00ffcc;
             text-shadow: 0 0 15px #00ffcc, 0 0 30px #00ffcc;
@@ -174,34 +228,32 @@
             font-size: 11px;
             color: #8888aa;
             letter-spacing: 2px;
-            margin-top: 5px;
+            margin-top: 4px;
         }
 
-        /* 하단 지도 영역 */
+        /* 하단 카카오내비 스타일 밝은 컬러 지도 영역 */
         .map-wrapper {
             width: 100%;
             max-width: 450px;
-            height: 33vh;
-            border: 1px solid #00ffcc;
+            height: 34vh;
+            border: 1.5px solid #00ffcc;
             box-shadow: 0 0 15px rgba(0, 255, 204, 0.25);
             position: relative;
             z-index: 10;
+            border-radius: 6px;
+            overflow: hidden;
         }
 
         #map {
             width: 100%;
             height: 100%;
-            background: #090912;
-        }
-
-        .leaflet-tile-pane {
-            filter: brightness(0.85) contrast(1.2);
+            background: #f2f3f5;
         }
 
         .leaflet-control-attribution {
             font-size: 8px !important;
-            background: rgba(5, 5, 10, 0.7) !important;
-            color: #555577 !important;
+            background: rgba(255, 255, 255, 0.8) !important;
+            color: #555 !important;
         }
 
         /* 초기 시스템 활성화 오버레이 */
@@ -229,7 +281,7 @@
             box-shadow: 0 0 20px rgba(255, 0, 85, 0.4);
         }
 
-        /* 경고 모드 애니메이션 */
+        /* 과속 경고 모드 */
         .danger-mode {
             background-color: #1a0005 !important;
             animation: bgPulse 0.5s infinite alternate;
@@ -244,11 +296,6 @@
         .danger-mode #gauge-progress {
             stroke: #ff0033 !important;
             filter: drop-shadow(0 0 8px #ff0033);
-        }
-
-        .danger-mode .title {
-            color: #ffff00;
-            text-shadow: 0 0 10px #ffff00;
         }
 
         .danger-mode .map-wrapper {
@@ -273,15 +320,25 @@
 <body>
 
     <div id="start-overlay">
-        <div class="title" style="font-size: 13px;">CYBERPUNK ANALOG HUD v3.1</div>
+        <div class="title" style="font-size: 13px;">CYBERPUNK NAVI HUD v4.0</div>
         <button id="start-btn" class="cyber-btn">[ SYSTEM ACTIVATE ]</button>
     </div>
 
-    <!-- 위로 붕 뜨는 경고 표시 -->
+    <!-- 최상단 디지털 시계 바 -->
+    <div class="top-header">
+        <div class="sys-badge">HUD // NAVI-SYS</div>
+        <div id="clock">00:00:00</div>
+    </div>
+
+    <!-- 위로 붕 뜨는 과속 경고 표시 -->
     <div id="floating-warning">속도 제한 수준 범위를 넘었습니다.</div>
 
+    <!-- 스쿨존 진입 알림 배너 -->
+    <div id="school-banner">스쿨존 구역입니다. 30km/h 이하로 서행하십시오.</div>
+
+    <!-- 상단 설정 컨트롤 -->
     <div class="controls">
-        <button id="unit-btn" class="cyber-btn">UNIT: KM/H</button>
+        <button id="unit-btn" class="cyber-btn">KM/H</button>
         <button id="limit-btn" class="cyber-btn">LIMIT: 25</button>
         <button id="voice-btn" class="cyber-btn">VOICE: ON</button>
         <button id="reset-path-btn" class="cyber-btn">CLEAR</button>
@@ -304,7 +361,6 @@
             </g>
         </svg>
 
-        <!-- 계기판 중앙 디지털 표시 -->
         <div class="digital-center">
             <div class="title">VELOCITY</div>
             <div id="speed">0.0</div>
@@ -312,6 +368,7 @@
         </div>
     </div>
 
+    <!-- 하단 밝은 카카오내비 스타일 지도 -->
     <div class="map-wrapper">
         <div id="map"></div>
     </div>
@@ -319,11 +376,18 @@
     <script>
         let unit = 'KM/H';
         let voiceEnabled = true;
-        const speedLimits = [20, 25, 30, 40];
-        let limitIndex = 1;
+        // null은 '제한 없음'을 의미
+        const speedLimits = [20, 25, 30, 40, 50, 60, null];
+        let limitIndex = 1; // 기본 25 km/h
         let lastAlertTime = 0;
         let isFirstFix = true;
         let isTesting = false;
+
+        // 스쿨존 관련 변수
+        let knownSchools = [];
+        let lastSchoolFetchPos = null;
+        let inSchoolZone = false;
+        let schoolZoneLayer = L.layerGroup();
 
         let targetSpeedKmh = 0;
         let currentDisplayKmh = 0;
@@ -339,6 +403,18 @@
         const needleElement = document.getElementById('gauge-needle');
         const progressArc = document.getElementById('gauge-progress');
 
+        // --- 1. 실시간 디지털 시계 ---
+        function updateClock() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock').innerText = `${hh}:${mm}:${ss}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // --- 2. 원형 아날로그 계기판 초기화 ---
         function polarToCartesian(cx, cy, r, angleInDegrees) {
             const angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
             return {
@@ -394,6 +470,7 @@
         }
         initGaugeDial();
 
+        // --- 3. 60fps 부드러운 바늘 + 숫자 루프 ---
         function animateSpeed() {
             const diff = targetSpeedKmh - currentDisplayKmh;
             if (Math.abs(diff) > 0.05) {
@@ -422,30 +499,102 @@
         }
         requestAnimationFrame(animateSpeed);
 
+        // --- 4. 카카오내비 스타일 밝은 화이트/컬러 도로 지도 ---
         const map = L.map('map', { zoomControl: false }).setView([37.654, 126.684], 16);
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
             attribution: 'Tiles &copy; Esri',
-            maxZoom: 16
-        }).addTo(map);
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
-            maxZoom: 16
+            maxZoom: 19
         }).addTo(map);
 
+        schoolZoneLayer.addTo(map);
+
+        // 내 위치 마커 (카카오내비 화살표/핀 느낌의 선명한 블루/레드 원)
         const riderMarker = L.circleMarker([37.654, 126.684], {
-            radius: 7,
-            fillColor: '#00ffcc',
+            radius: 8,
+            fillColor: '#0066ff',
             color: '#ffffff',
-            weight: 2,
+            weight: 3,
             fillOpacity: 1
         }).addTo(map);
 
         let pathCoords = [];
         const pathLine = L.polyline(pathCoords, {
-            color: '#00ffcc',
-            weight: 4,
-            opacity: 0.9
+            color: '#0066ff',
+            weight: 5,
+            opacity: 0.85
         }).addTo(map);
 
+        // --- 5. 주변 학교 자동 탐색 & 스쿨존(반경 150m) 표시 (Overpass API) ---
+        function getDistanceMeters(lat1, lon1, lat2, lon2) {
+            const R = 6371000;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        async function fetchNearbySchools(lat, lon) {
+            // 이전 탐색 지점에서 400m 이상 이동했을 때만 새로 조회
+            if (lastSchoolFetchPos && getDistanceMeters(lat, lon, lastSchoolFetchPos[0], lastSchoolFetchPos[1]) < 400) {
+                return;
+            }
+            lastSchoolFetchPos = [lat, lon];
+
+            const query = `[out:json][timeout:10];(node["amenity"="school"](around:600,${lat},${lon});way["amenity"="school"](around:600,${lat},${lon}););out center;`;
+            try {
+                const res = await fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`);
+                const data = await res.json();
+                
+                schoolZoneLayer.clearLayers();
+                knownSchools = [];
+
+                data.elements.forEach(el => {
+                    const sLat = el.lat || (el.center && el.center.lat);
+                    const sLon = el.lon || (el.center && el.center.lon);
+                    const sName = (el.tags && el.tags.name) ? el.tags.name : '학교 스쿨존';
+
+                    if (sLat && sLon) {
+                        knownSchools.push({ lat: sLat, lon: sLon, name: sName });
+
+                        // 지도에 주황색 스쿨존 구역(반경 150m) 원 그리기
+                        L.circle([sLat, sLon], {
+                            radius: 150,
+                            color: '#ff6600',
+                            weight: 2,
+                            fillColor: '#ff9900',
+                            fillOpacity: 0.22
+                        }).addTo(schoolZoneLayer).bindTooltip(sName, { permanent: false });
+                    }
+                });
+            } catch (err) {
+                console.log('학교 데이터 로드 지연:', err);
+            }
+        }
+
+        function checkSchoolZone(lat, lon) {
+            let currentlyInside = false;
+            for (const school of knownSchools) {
+                if (getDistanceMeters(lat, lon, school.lat, school.lon) <= 150) {
+                    currentlyInside = true;
+                    break;
+                }
+            }
+
+            if (currentlyInside && !inSchoolZone) {
+                // 스쿨존 새로 진입 시 TTS 실행
+                inSchoolZone = true;
+                bodyElement.classList.add('school-zone-active');
+                speak("스쿨존에 진입하셨습니다. 서행하십시오.");
+            } else if (!currentlyInside && inSchoolZone) {
+                // 스쿨존 벗어남
+                inSchoolZone = false;
+                bodyElement.classList.remove('school-zone-active');
+            }
+        }
+
+        // --- 6. 한국어 TTS 출력 ---
         function speak(text) {
             if (!voiceEnabled || !('speechSynthesis' in window)) return;
             window.speechSynthesis.cancel();
@@ -456,9 +605,10 @@
             window.speechSynthesis.speak(msg);
         }
 
+        // --- 7. 버튼 이벤트 ---
         document.getElementById('unit-btn').addEventListener('click', (e) => {
             unit = (unit === 'KM/H') ? 'MPH' : 'KM/H';
-            e.target.innerText = `UNIT: ${unit}`;
+            e.target.innerText = unit;
             unitLabel.innerText = (unit === 'KM/H') ? 'KM / H' : 'M P H';
             speak(`속도 단위를 ${unit === 'KM/H' ? '킬로미터' : '마일'}로 변경합니다.`);
         });
@@ -466,8 +616,17 @@
         document.getElementById('limit-btn').addEventListener('click', (e) => {
             limitIndex = (limitIndex + 1) % speedLimits.length;
             const currentLimit = speedLimits[limitIndex];
-            e.target.innerText = `LIMIT: ${currentLimit}`;
-            speak(`경고 속도를 시속 ${currentLimit}킬로미터로 설정했습니다.`);
+            
+            if (currentLimit === null) {
+                e.target.innerText = 'LIMIT: 없음';
+                e.target.classList.add('off');
+                bodyElement.classList.remove('danger-mode');
+                speak('속도 제한을 해제했습니다.');
+            } else {
+                e.target.innerText = `LIMIT: ${currentLimit}`;
+                e.target.classList.remove('off');
+                speak(`경고 속도를 시속 ${currentLimit}킬로미터로 설정했습니다.`);
+            }
         });
 
         document.getElementById('voice-btn').addEventListener('click', (e) => {
@@ -483,6 +642,7 @@
             speak('주행 경로를 초기화했습니다.');
         });
 
+        // TEST 버튼: 과속 경고 + 스쿨존 진입 알림 동시 테스트
         document.getElementById('test-btn').addEventListener('click', (e) => {
             if (isTesting) return;
             isTesting = true;
@@ -490,17 +650,26 @@
             
             targetSpeedKmh = 46;
             checkDangerState(46);
+            bodyElement.classList.add('school-zone-active');
+            speak("스쿨존에 진입하셨습니다. 서행하십시오.");
 
             setTimeout(() => {
                 targetSpeedKmh = 0;
                 checkDangerState(0);
+                if (!inSchoolZone) bodyElement.classList.remove('school-zone-active');
                 isTesting = false;
                 e.target.classList.remove('test-active');
-            }, 2400);
+            }, 3200);
         });
 
         function checkDangerState(speedKmh) {
             const limitKmh = speedLimits[limitIndex];
+            // '제한 없음(null)'일 때는 경고하지 않음
+            if (limitKmh === null) {
+                bodyElement.classList.remove('danger-mode');
+                return;
+            }
+
             if (speedKmh > limitKmh) {
                 bodyElement.classList.add('danger-mode');
 
@@ -514,6 +683,7 @@
             }
         }
 
+        // --- 8. 시스템 활성화 및 GPS 추적 시작 ---
         document.getElementById('start-btn').addEventListener('click', async () => {
             document.getElementById('start-overlay').style.display = 'none';
 
@@ -547,6 +717,10 @@
                     }
                     pathCoords.push(pos);
                     pathLine.setLatLngs(pathCoords);
+
+                    // 주변 학교 탐색 및 스쿨존 진입 여부 체크
+                    fetchNearbySchools(latitude, longitude);
+                    checkSchoolZone(latitude, longitude);
 
                     if (!isTesting) {
                         let speedMs = speed || 0;
