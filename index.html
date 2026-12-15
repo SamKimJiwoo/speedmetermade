@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CYBERPUNK NAVI HUD</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Noto+Sans+KR:wght@700&display=swap" rel="stylesheet">
+    <title>IANAVI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
@@ -14,64 +14,51 @@
         }
         body {
             margin: 0;
-            padding: 10px 12px;
-            background-color: #05050a;
-            color: #00ffcc;
-            font-family: 'Orbitron', 'Noto Sans KR', sans-serif;
+            padding: 12px;
+            background-color: #0b0d12;
+            color: #ffffff;
+            font-family: 'Noto Sans KR', sans-serif;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             align-items: center;
             height: 100dvh;
             overflow: hidden;
-            transition: background-color 0.3s ease;
+            transition: background-color 0.25s ease;
         }
 
-        /* 사이버펑크 스캔라인 효과 */
-        body::before {
-            content: " ";
-            display: block;
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%), 
-                        linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.05));
-            z-index: 999;
-            background-size: 100% 4px, 6px 100%;
-            pointer-events: none;
-        }
-
-        /* 최상단 상태바 (시계 + 시스템 타이틀) */
+        /* 최상단 헤더 & 시계 */
         .top-header {
             width: 100%;
             max-width: 450px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 2px 4px 6px;
+            padding: 4px 6px 8px;
+            border-bottom: 1px solid #222630;
             z-index: 10;
-            border-bottom: 1px solid rgba(0, 255, 204, 0.2);
         }
 
         .sys-badge {
-            font-size: 10px;
-            letter-spacing: 1.5px;
-            color: #ff0055;
-            text-shadow: 0 0 6px #ff0055;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            font-weight: 900;
+            color: #ef4444;
+            letter-spacing: 1px;
         }
 
         #clock {
-            font-size: 13px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
             font-weight: 700;
-            color: #00ffcc;
-            letter-spacing: 1.5px;
-            text-shadow: 0 0 8px rgba(0, 255, 204, 0.6);
+            color: #e2e8f0;
             font-variant-numeric: tabular-nums;
         }
 
         /* 상단 설정 버튼 바 */
         .controls {
             display: flex;
-            gap: 5px;
+            gap: 6px;
             z-index: 10;
             width: 100%;
             max-width: 450px;
@@ -80,58 +67,55 @@
             margin-top: 6px;
         }
 
-        .cyber-btn {
-            background: rgba(0, 255, 204, 0.08);
-            border: 1px solid #00ffcc;
-            color: #00ffcc;
-            font-family: 'Orbitron', 'Noto Sans KR', sans-serif;
-            font-size: 10px;
-            padding: 6px 8px;
+        .nav-btn {
+            background: #161a24;
+            border: 1px solid #2d3446;
+            color: #f1f5f9;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 8px;
             cursor: pointer;
-            text-shadow: 0 0 5px #00ffcc;
-            box-shadow: 0 0 8px rgba(0, 255, 204, 0.15);
-            transition: 0.2s;
+            transition: 0.15s;
         }
 
-        .cyber-btn:active {
-            background: #00ffcc;
-            color: #05050a;
+        .nav-btn:active {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: #ffffff;
         }
 
-        .cyber-btn.off {
-            border-color: #555577;
-            color: #777799;
-            text-shadow: none;
-            box-shadow: none;
+        .nav-btn.off {
+            background: #10131a;
+            border-color: #1e2330;
+            color: #64748b;
         }
 
-        .cyber-btn.test-active {
-            border-color: #ff0055;
-            color: #ff0055;
-            text-shadow: 0 0 5px #ff0055;
+        .nav-btn.test-active {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: #ffffff;
         }
 
-        /* 위로 붕 뜨는 플로팅 경고 배너 (과속 경고) */
+        /* 과속 경고 배너 */
         #floating-warning {
             position: fixed;
-            top: 82px;
+            top: 86px;
             left: 50%;
             transform: translate(-50%, -18px);
-            background: rgba(25, 0, 8, 0.95);
-            border: 1.5px solid #ff0033;
-            color: #ff2a55;
-            font-family: 'Noto Sans KR', sans-serif;
+            background: #dc2626;
+            color: #ffffff;
             font-size: 13px;
             font-weight: 700;
-            letter-spacing: 0.5px;
-            padding: 9px 18px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 18px rgba(255, 0, 51, 0.65);
-            text-shadow: 0 0 8px rgba(255, 0, 51, 0.8);
+            padding: 10px 20px;
+            border-radius: 999px;
+            box-shadow: 0 10px 25px rgba(220, 38, 38, 0.55);
             z-index: 1500;
             white-space: nowrap;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.2s ease, transform 0.2s ease;
         }
 
         body.danger-mode #floating-warning {
@@ -142,22 +126,21 @@
         /* 스쿨존 진입 알림 배너 */
         #school-banner {
             position: fixed;
-            top: 124px;
+            top: 130px;
             left: 50%;
             transform: translate(-50%, -12px);
-            background: rgba(35, 18, 0, 0.95);
-            border: 1.5px solid #ff9900;
-            color: #ffbb33;
-            font-family: 'Noto Sans KR', sans-serif;
+            background: #f59e0b;
+            color: #111827;
             font-size: 12px;
-            font-weight: 700;
-            padding: 8px 16px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8), 0 0 14px rgba(255, 153, 0, 0.55);
+            font-weight: 900;
+            padding: 8px 18px;
+            border-radius: 999px;
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.45);
             z-index: 1490;
             white-space: nowrap;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.25s ease, transform 0.25s ease;
+            transition: opacity 0.2s ease, transform 0.2s ease;
         }
 
         body.school-zone-active #school-banner {
@@ -165,11 +148,11 @@
             transform: translate(-50%, 0);
         }
 
-        /* 중앙 원형 아날로그 + 디지털 계기판 */
+        /* 중앙 머슬카 스타일 원형 아날로그 + 대형 디지털 클러스터 (0 ~ 200) */
         .gauge-wrapper {
             position: relative;
-            width: 245px;
-            height: 245px;
+            width: 268px;
+            height: 268px;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -183,15 +166,9 @@
             overflow: visible;
         }
 
-        #gauge-progress {
-            transition: stroke 0.2s;
-            filter: drop-shadow(0 0 6px #00ffcc);
-        }
-
         #gauge-needle {
             transform-origin: 150px 150px;
-            transition: fill 0.2s;
-            filter: drop-shadow(0 0 8px #ff0055);
+            filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.8));
         }
 
         .digital-center {
@@ -201,47 +178,43 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            top: 58%;
+            top: 63%;
             transform: translateY(-50%);
             pointer-events: none;
         }
 
-        .title {
-            font-size: 9px;
-            letter-spacing: 2px;
-            color: #ff0055;
-            margin-bottom: 2px;
-            text-shadow: 0 0 8px #ff0055;
-        }
-
         #speed {
-            font-size: 44px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 56px;
             font-weight: 900;
-            color: #00ffcc;
-            text-shadow: 0 0 15px #00ffcc, 0 0 30px #00ffcc;
+            color: #ffffff;
             line-height: 1;
+            letter-spacing: -1px;
             font-variant-numeric: tabular-nums;
-            transition: color 0.2s;
+            text-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+            transition: color 0.15s, text-shadow 0.15s;
         }
 
         .unit {
+            font-family: 'Orbitron', sans-serif;
             font-size: 11px;
-            color: #8888aa;
+            font-weight: 700;
+            color: #ef4444;
             letter-spacing: 2px;
-            margin-top: 4px;
+            margin-top: 6px;
         }
 
-        /* 하단 카카오내비 스타일 밝은 컬러 지도 영역 */
+        /* 하단 밝은 도로 지도 */
         .map-wrapper {
             width: 100%;
             max-width: 450px;
-            height: 34vh;
-            border: 1.5px solid #00ffcc;
-            box-shadow: 0 0 15px rgba(0, 255, 204, 0.25);
+            height: 33vh;
+            border: 2px solid #222630;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
             position: relative;
             z-index: 10;
-            border-radius: 6px;
-            overflow: hidden;
         }
 
         #map {
@@ -252,123 +225,114 @@
 
         .leaflet-control-attribution {
             font-size: 8px !important;
-            background: rgba(255, 255, 255, 0.8) !important;
-            color: #555 !important;
+            background: rgba(255, 255, 255, 0.85) !important;
+            color: #475569 !important;
         }
 
-        /* 초기 시스템 활성화 오버레이 */
+        /* 시작 오버레이 */
         #start-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(5, 5, 10, 0.95);
+            background: rgba(11, 13, 18, 0.97);
             z-index: 2000;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            gap: 20px;
+            gap: 18px;
             padding: 20px;
             text-align: center;
         }
 
-        #start-btn {
-            font-size: 16px;
-            padding: 16px 28px;
-            border: 2px solid #ff0055;
-            color: #ff0055;
-            background: rgba(255, 0, 85, 0.12);
-            text-shadow: 0 0 10px #ff0055;
-            box-shadow: 0 0 20px rgba(255, 0, 85, 0.4);
+        .start-title {
+            font-size: 18px;
+            font-weight: 900;
+            color: #ffffff;
         }
 
-        /* 과속 경고 모드 */
+        .start-desc {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        #start-btn {
+            font-size: 16px;
+            font-weight: 700;
+            padding: 15px 34px;
+            border: none;
+            border-radius: 12px;
+            background: #ef4444;
+            color: #ffffff;
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.45);
+            cursor: pointer;
+        }
+
+        /* 과속 경고 강조 */
         .danger-mode {
-            background-color: #1a0005 !important;
-            animation: bgPulse 0.5s infinite alternate;
+            background-color: #200a0e !important;
         }
 
         .danger-mode #speed {
-            color: #ff0033 !important;
-            text-shadow: 0 0 15px #ff0033, 0 0 35px #ff0033 !important;
-            animation: glitchShake 0.15s infinite;
-        }
-
-        .danger-mode #gauge-progress {
-            stroke: #ff0033 !important;
-            filter: drop-shadow(0 0 8px #ff0033);
+            color: #ff3b3b !important;
+            text-shadow: 0 0 22px rgba(255, 59, 59, 0.7);
         }
 
         .danger-mode .map-wrapper {
-            border-color: #ff0033;
-            box-shadow: 0 0 20px rgba(255, 0, 51, 0.5);
-        }
-
-        @keyframes glitchShake {
-            0% { transform: translate(0, 0) rotate(0deg); }
-            25% { transform: translate(-2px, 2px) rotate(-1deg); }
-            50% { transform: translate(2px, -2px) rotate(1deg); }
-            75% { transform: translate(-2px, -2px) rotate(0deg); }
-            100% { transform: translate(0, 0) rotate(0deg); }
-        }
-
-        @keyframes bgPulse {
-            0% { background-color: #1a0005; }
-            100% { background-color: #33000a; }
+            border-color: #ef4444;
         }
     </style>
 </head>
 <body>
 
     <div id="start-overlay">
-        <div class="title" style="font-size: 13px;">CYBERPUNK NAVI HUD v4.0</div>
-        <button id="start-btn" class="cyber-btn">[ SYSTEM ACTIVATE ]</button>
+        <div class="start-title">IANAVI</div>
+        <div class="start-desc">음성 안내와 화면 꺼짐 방지를 위해 시작 버튼을 눌러주세요.</div>
+        <button id="start-btn">START</button>
     </div>
 
-    <!-- 최상단 디지털 시계 바 -->
     <div class="top-header">
-        <div class="sys-badge">HUD // NAVI-SYS</div>
+        <div class="sys-badge">SPEED</div>
         <div id="clock">00:00:00</div>
     </div>
 
-    <!-- 위로 붕 뜨는 과속 경고 표시 -->
     <div id="floating-warning">속도 제한 수준 범위를 넘었습니다.</div>
+    <div id="school-banner">스쿨존 진입 구역입니다. 서행하십시오.</div>
 
-    <!-- 스쿨존 진입 알림 배너 -->
-    <div id="school-banner">스쿨존 구역입니다. 30km/h 이하로 서행하십시오.</div>
-
-    <!-- 상단 설정 컨트롤 -->
     <div class="controls">
-        <button id="unit-btn" class="cyber-btn">KM/H</button>
-        <button id="limit-btn" class="cyber-btn">LIMIT: 25</button>
-        <button id="voice-btn" class="cyber-btn">VOICE: ON</button>
-        <button id="reset-path-btn" class="cyber-btn">CLEAR</button>
-        <button id="test-btn" class="cyber-btn">TEST</button>
+        <button id="unit-btn" class="nav-btn">KM/H</button>
+        <button id="limit-btn" class="nav-btn">제한: 25</button>
+        <button id="voice-btn" class="nav-btn">음성: ON</button>
+        <button id="reset-path-btn" class="nav-btn">경로 초기화</button>
+        <button id="test-btn" class="nav-btn">테스트</button>
     </div>
 
-    <!-- 원형 아날로그 + 디지털 속도계 -->
+    <!-- 원형 아날로그(0~200) + 대형 디지털 속도계 -->
     <div class="gauge-wrapper">
         <svg class="gauge-svg" viewBox="0 0 300 300">
-            <circle cx="150" cy="150" r="142" fill="rgba(0, 255, 204, 0.03)" stroke="#1a2639" stroke-width="2" />
-            <path id="gauge-bg" fill="none" stroke="#141e2e" stroke-width="10" stroke-linecap="round" />
-            <path id="gauge-progress" fill="none" stroke="#00ffcc" stroke-width="10" stroke-linecap="round" />
+            <!-- 외곽 베젤 -->
+            <circle cx="150" cy="150" r="144" fill="#12151e" stroke="#2a303d" stroke-width="2.5" />
+            <circle cx="150" cy="150" r="136" fill="none" stroke="#1b202b" stroke-width="1" />
+            <!-- 배경 트랙 -->
+            <path id="gauge-bg" fill="none" stroke="#1e2330" stroke-width="10" stroke-linecap="butt" />
+            <!-- 실시간 레드/화이트 게이지 호 -->
+            <path id="gauge-progress" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="butt" />
+            <!-- 0 ~ 200 눈금 및 숫자 -->
             <g id="gauge-ticks"></g>
 
-            <!-- 회전하는 아날로그 바늘 -->
-            <g id="gauge-needle" transform="rotate(-120)">
-                <polygon points="147,150 150,34 153,150 150,168" fill="#ff0055" />
-                <circle cx="150" cy="150" r="11" fill="#05050a" stroke="#ff0055" stroke-width="3" />
-                <circle cx="150" cy="150" r="4" fill="#00ffcc" />
+            <!-- 회전하는 계기판 바늘 -->
+            <g id="gauge-needle" transform="rotate(-125)">
+                <polygon points="146,150 150,28 154,150 150,168" fill="#ef4444" />
+                <circle cx="150" cy="150" r="12" fill="#181c26" stroke="#ef4444" stroke-width="3" />
+                <circle cx="150" cy="150" r="4" fill="#ffffff" />
             </g>
         </svg>
 
         <div class="digital-center">
-            <div class="title">VELOCITY</div>
-            <div id="speed">0.0</div>
-            <div class="unit" id="unit-label">KM / H</div>
+            <div id="speed">0</div>
+            <div class="unit" id="unit-label">KM/H</div>
         </div>
     </div>
 
-    <!-- 하단 밝은 카카오내비 스타일 지도 -->
     <div class="map-wrapper">
         <div id="map"></div>
     </div>
@@ -376,25 +340,26 @@
     <script>
         let unit = 'KM/H';
         let voiceEnabled = true;
-        // null은 '제한 없음'을 의미
-        const speedLimits = [20, 25, 30, 40, 50, 60, null];
-        let limitIndex = 1; // 기본 25 km/h
+        const speedLimits = [20, 25, 30, 50, 60, 80, 100, null];
+        let limitIndex = 1;
         let lastAlertTime = 0;
         let isFirstFix = true;
         let isTesting = false;
 
-        // 스쿨존 관련 변수
         let knownSchools = [];
         let lastSchoolFetchPos = null;
         let inSchoolZone = false;
         let schoolZoneLayer = L.layerGroup();
 
+        // 클러스터 순차 고속 카운팅용 변수
         let targetSpeedKmh = 0;
         let currentDisplayKmh = 0;
+        let lastShownInt = 0;
+        let lastFrameTime = performance.now();
 
-        const MAX_GAUGE_SPEED = 60;
-        const START_ANGLE = -120;
-        const END_ANGLE = 120;
+        const MAX_GAUGE_SPEED = 200;
+        const START_ANGLE = -125;
+        const END_ANGLE = 125;
         const TOTAL_ANGLE = END_ANGLE - START_ANGLE;
 
         const speedElement = document.getElementById('speed');
@@ -403,7 +368,7 @@
         const needleElement = document.getElementById('gauge-needle');
         const progressArc = document.getElementById('gauge-progress');
 
-        // --- 1. 실시간 디지털 시계 ---
+        // 1. 실시간 디지털 시계
         function updateClock() {
             const now = new Date();
             const hh = String(now.getHours()).padStart(2, '0');
@@ -414,7 +379,7 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        // --- 2. 원형 아날로그 계기판 초기화 ---
+        // 2. 원형 계기판 눈금 & 숫자 생성 (0 ~ 200)
         function polarToCartesian(cx, cy, r, angleInDegrees) {
             const angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
             return {
@@ -435,11 +400,12 @@
             progressArc.setAttribute('d', describeArc(150, 150, 128, START_ANGLE, START_ANGLE));
 
             const ticksGroup = document.getElementById('gauge-ticks');
-            for (let v = 0; v <= MAX_GAUGE_SPEED; v += 2) {
+            for (let v = 0; v <= MAX_GAUGE_SPEED; v += 5) {
                 const angle = START_ANGLE + (v / MAX_GAUGE_SPEED) * TOTAL_ANGLE;
-                const isMajor = (v % 10 === 0);
-                const innerR = isMajor ? 108 : 114;
-                const outerR = 120;
+                const isMajor = (v % 20 === 0);
+                const isMedium = (v % 10 === 0 && !isMajor);
+                const innerR = isMajor ? 106 : (isMedium ? 111 : 116);
+                const outerR = 121;
 
                 const p1 = polarToCartesian(150, 150, innerR, angle);
                 const p2 = polarToCartesian(150, 150, outerR, angle);
@@ -449,18 +415,19 @@
                 line.setAttribute("y1", p1.y);
                 line.setAttribute("x2", p2.x);
                 line.setAttribute("y2", p2.y);
-                line.setAttribute("stroke", isMajor ? "#00ffcc" : "#3a4b66");
+                line.setAttribute("stroke", v >= 140 ? "#ef4444" : (isMajor ? "#ffffff" : "#475569"));
                 line.setAttribute("stroke-width", isMajor ? "2.5" : "1.2");
                 ticksGroup.appendChild(line);
 
                 if (isMajor) {
-                    const textPos = polarToCartesian(150, 150, 92, angle);
+                    const textPos = polarToCartesian(150, 150, 90, angle);
                     const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
                     text.setAttribute("x", textPos.x);
                     text.setAttribute("y", textPos.y);
-                    text.setAttribute("fill", v >= 40 ? "#ff0055" : "#aaddff");
-                    text.setAttribute("font-size", "12");
-                    text.setAttribute("font-weight", "bold");
+                    text.setAttribute("fill", v >= 140 ? "#ef4444" : "#f1f5f9");
+                    text.setAttribute("font-size", "11");
+                    text.setAttribute("font-weight", "900");
+                    text.setAttribute("font-family", "Orbitron, sans-serif");
                     text.setAttribute("text-anchor", "middle");
                     text.setAttribute("dominant-baseline", "middle");
                     text.textContent = v;
@@ -470,11 +437,23 @@
         }
         initGaugeDial();
 
-        // --- 3. 60fps 부드러운 바늘 + 숫자 루프 ---
-        function animateSpeed() {
+        // 3. SRT 클러스터식 고속 순차 스윕 엔진 (숫자가 1단위로 빠짐없이 빠르게 올라감)
+        function animateSpeed(now) {
+            const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+            lastFrameTime = now;
+
             const diff = targetSpeedKmh - currentDisplayKmh;
-            if (Math.abs(diff) > 0.05) {
-                currentDisplayKmh += diff * 0.18;
+            if (Math.abs(diff) > 0.01) {
+                // 차이 크기에 비례해 빠르고 역동적으로 추적하되 프레임당 최대 1.0단위 이내로 제한해 모든 중간 정수를 거쳐감
+                const dynamicSpeed = Math.max(24, Math.abs(diff) * 5.2);
+                const maxStepPerFrame = 0.95; // 한 프레임에 1 이상 점프하지 않도록 제한 -> 10,11,12,13... 순서대로 출력
+                const step = Math.min(dynamicSpeed * dt, maxStepPerFrame);
+
+                if (Math.abs(diff) <= step) {
+                    currentDisplayKmh = targetSpeedKmh;
+                } else {
+                    currentDisplayKmh += Math.sign(diff) * step;
+                }
             } else {
                 currentDisplayKmh = targetSpeedKmh;
             }
@@ -483,8 +462,13 @@
                 ? currentDisplayKmh 
                 : (currentDisplayKmh * 0.621371);
 
-            speedElement.innerText = shownValue.toFixed(1);
+            const currentInt = Math.round(shownValue);
+            if (currentInt !== lastShownInt) {
+                speedElement.innerText = currentInt;
+                lastShownInt = currentInt;
+            }
 
+            // 바늘 및 게이지 호 동기화
             const clampedValue = Math.min(Math.max(shownValue, 0), MAX_GAUGE_SPEED);
             const currentAngle = START_ANGLE + (clampedValue / MAX_GAUGE_SPEED) * TOTAL_ANGLE;
             
@@ -499,19 +483,18 @@
         }
         requestAnimationFrame(animateSpeed);
 
-        // --- 4. 카카오내비 스타일 밝은 화이트/컬러 도로 지도 ---
-        const map = L.map('map', { zoomControl: false }).setView([37.654, 126.684], 16);
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-            attribution: 'Tiles &copy; Esri',
+        // 4. 밝은 도로 지도 (줌 19까지 깨짐 없음)
+        const map = L.map('map', { zoomControl: false }).setView([37.654, 126.684], 15);
+        L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap',
             maxZoom: 19
         }).addTo(map);
 
         schoolZoneLayer.addTo(map);
 
-        // 내 위치 마커 (카카오내비 화살표/핀 느낌의 선명한 블루/레드 원)
         const riderMarker = L.circleMarker([37.654, 126.684], {
             radius: 8,
-            fillColor: '#0066ff',
+            fillColor: '#ef4444',
             color: '#ffffff',
             weight: 3,
             fillOpacity: 1
@@ -519,12 +502,12 @@
 
         let pathCoords = [];
         const pathLine = L.polyline(pathCoords, {
-            color: '#0066ff',
+            color: '#2563eb',
             weight: 5,
             opacity: 0.85
         }).addTo(map);
 
-        // --- 5. 주변 학교 자동 탐색 & 스쿨존(반경 150m) 표시 (Overpass API) ---
+        // 5. 주변 학교 자동 탐색 & 스쿨존(반경 150m) 표시
         function getDistanceMeters(lat1, lon1, lat2, lon2) {
             const R = 6371000;
             const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -536,7 +519,6 @@
         }
 
         async function fetchNearbySchools(lat, lon) {
-            // 이전 탐색 지점에서 400m 이상 이동했을 때만 새로 조회
             if (lastSchoolFetchPos && getDistanceMeters(lat, lon, lastSchoolFetchPos[0], lastSchoolFetchPos[1]) < 400) {
                 return;
             }
@@ -558,13 +540,12 @@
                     if (sLat && sLon) {
                         knownSchools.push({ lat: sLat, lon: sLon, name: sName });
 
-                        // 지도에 주황색 스쿨존 구역(반경 150m) 원 그리기
                         L.circle([sLat, sLon], {
                             radius: 150,
-                            color: '#ff6600',
+                            color: '#f59e0b',
                             weight: 2,
-                            fillColor: '#ff9900',
-                            fillOpacity: 0.22
+                            fillColor: '#fbbf24',
+                            fillOpacity: 0.25
                         }).addTo(schoolZoneLayer).bindTooltip(sName, { permanent: false });
                     }
                 });
@@ -583,18 +564,16 @@
             }
 
             if (currentlyInside && !inSchoolZone) {
-                // 스쿨존 새로 진입 시 TTS 실행
                 inSchoolZone = true;
                 bodyElement.classList.add('school-zone-active');
                 speak("스쿨존에 진입하셨습니다. 서행하십시오.");
             } else if (!currentlyInside && inSchoolZone) {
-                // 스쿨존 벗어남
                 inSchoolZone = false;
                 bodyElement.classList.remove('school-zone-active');
             }
         }
 
-        // --- 6. 한국어 TTS 출력 ---
+        // 6. 한국어 TTS 출력
         function speak(text) {
             if (!voiceEnabled || !('speechSynthesis' in window)) return;
             window.speechSynthesis.cancel();
@@ -605,11 +584,11 @@
             window.speechSynthesis.speak(msg);
         }
 
-        // --- 7. 버튼 이벤트 ---
+        // 7. 버튼 이벤트
         document.getElementById('unit-btn').addEventListener('click', (e) => {
             unit = (unit === 'KM/H') ? 'MPH' : 'KM/H';
             e.target.innerText = unit;
-            unitLabel.innerText = (unit === 'KM/H') ? 'KM / H' : 'M P H';
+            unitLabel.innerText = unit;
             speak(`속도 단위를 ${unit === 'KM/H' ? '킬로미터' : '마일'}로 변경합니다.`);
         });
 
@@ -618,12 +597,12 @@
             const currentLimit = speedLimits[limitIndex];
             
             if (currentLimit === null) {
-                e.target.innerText = 'LIMIT: 없음';
+                e.target.innerText = '제한: 없음';
                 e.target.classList.add('off');
                 bodyElement.classList.remove('danger-mode');
                 speak('속도 제한을 해제했습니다.');
             } else {
-                e.target.innerText = `LIMIT: ${currentLimit}`;
+                e.target.innerText = `제한: ${currentLimit}`;
                 e.target.classList.remove('off');
                 speak(`경고 속도를 시속 ${currentLimit}킬로미터로 설정했습니다.`);
             }
@@ -631,7 +610,7 @@
 
         document.getElementById('voice-btn').addEventListener('click', (e) => {
             voiceEnabled = !voiceEnabled;
-            e.target.innerText = `VOICE: ${voiceEnabled ? 'ON' : 'OFF'}`;
+            e.target.innerText = `음성: ${voiceEnabled ? 'ON' : 'OFF'}`;
             e.target.classList.toggle('off', !voiceEnabled);
             if (voiceEnabled) speak('음성 안내를 켭니다.');
         });
@@ -642,14 +621,14 @@
             speak('주행 경로를 초기화했습니다.');
         });
 
-        // TEST 버튼: 과속 경고 + 스쿨존 진입 알림 동시 테스트
+        // 테스트 버튼: 0에서 85km/h까지 머슬카 클러스터처럼 1단위로 쭉 치고 올라갔다 내려오는 시뮬레이션
         document.getElementById('test-btn').addEventListener('click', (e) => {
             if (isTesting) return;
             isTesting = true;
             e.target.classList.add('test-active');
             
-            targetSpeedKmh = 46;
-            checkDangerState(46);
+            targetSpeedKmh = 85;
+            checkDangerState(85);
             bodyElement.classList.add('school-zone-active');
             speak("스쿨존에 진입하셨습니다. 서행하십시오.");
 
@@ -659,12 +638,11 @@
                 if (!inSchoolZone) bodyElement.classList.remove('school-zone-active');
                 isTesting = false;
                 e.target.classList.remove('test-active');
-            }, 3200);
+            }, 2200);
         });
 
         function checkDangerState(speedKmh) {
             const limitKmh = speedLimits[limitIndex];
-            // '제한 없음(null)'일 때는 경고하지 않음
             if (limitKmh === null) {
                 bodyElement.classList.remove('danger-mode');
                 return;
@@ -683,7 +661,7 @@
             }
         }
 
-        // --- 8. 시스템 활성화 및 GPS 추적 시작 ---
+        // 8. 주행 시작 & 1번 안전 안내 멘트
         document.getElementById('start-btn').addEventListener('click', async () => {
             document.getElementById('start-overlay').style.display = 'none';
 
@@ -710,7 +688,7 @@
 
                     riderMarker.setLatLng(pos);
                     if (isFirstFix) {
-                        map.setView(pos, 16);
+                        map.setView(pos, 15);
                         isFirstFix = false;
                     } else {
                         map.panTo(pos);
@@ -718,7 +696,6 @@
                     pathCoords.push(pos);
                     pathLine.setLatLngs(pathCoords);
 
-                    // 주변 학교 탐색 및 스쿨존 진입 여부 체크
                     fetchNearbySchools(latitude, longitude);
                     checkSchoolZone(latitude, longitude);
 
