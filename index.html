@@ -139,7 +139,7 @@
             filter: drop-shadow(0 0 8px #ff0055);
         }
 
-        /* 원형 계기판 내부 디지털 readout (ONLINE / OVER 문구 제거됨) */
+        /* 원형 계기판 내부 디지털 readout */
         .digital-center {
             position: absolute;
             display: flex;
@@ -304,7 +304,7 @@
             </g>
         </svg>
 
-        <!-- 계기판 중앙 디지털 표시 (깔끔하게 속도만 표시) -->
+        <!-- 계기판 중앙 디지털 표시 -->
         <div class="digital-center">
             <div class="title">VELOCITY</div>
             <div id="speed">0.0</div>
@@ -483,7 +483,6 @@
             speak('주행 경로를 초기화했습니다.');
         });
 
-        // TEST 버튼: 플로팅 경고 배너와 바늘 움직임 동시 테스트
         document.getElementById('test-btn').addEventListener('click', (e) => {
             if (isTesting) return;
             isTesting = true;
@@ -518,8 +517,8 @@
         document.getElementById('start-btn').addEventListener('click', async () => {
             document.getElementById('start-overlay').style.display = 'none';
 
-            speak("주행 중 졸리거나 몸에 이상이 느껴지면 즉시 주행을 중단하고 휴식을 취하십시오. 무면허 운전은 위험합니다. GPS가 연결되었습니다.
-");
+            speak("주행 중 졸리거나 몸에 이상이 느껴지면 즉시 주행을 중단하고 휴식을 취하십시오. 무면허 운전은 위험합니다. GPS가 연결되었습니다.");
+
             if ('wakeLock' in navigator) {
                 try {
                     await navigator.wakeLock.request('screen');
