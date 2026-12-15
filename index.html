@@ -518,8 +518,8 @@
         document.getElementById('start-btn').addEventListener('click', async () => {
             document.getElementById('start-overlay').style.display = 'none';
 
-            speak("시스템 부팅 완료. 주행 중 피로나 이상 징후가 감지되면 즉시 정차하십시오. 무면허 주행은 엄격히 금지됩니다. GPS 동기화가 완료되었습니다.");
-
+            speak("주행 중 졸리거나 몸에 이상이 느껴지면 즉시 주행을 중단하고 휴식을 취하십시오. 무면허 운전은 위험합니다. GPS가 연결되었습니다.
+");
             if ('wakeLock' in navigator) {
                 try {
                     await navigator.wakeLock.request('screen');
