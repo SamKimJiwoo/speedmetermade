@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>CYBERPUNK SPEEDOMETER</title>
-    <!-- 사이버펑크 폰트 -->
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
-    <!-- Leaflet 지도 라이브러리 -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
@@ -16,7 +14,7 @@
         }
         body {
             margin: 0;
-            padding: 15px;
+            padding: 12px;
             background-color: #05050a;
             color: #00ffcc;
             font-family: 'Orbitron', sans-serif;
@@ -29,12 +27,12 @@
             transition: background-color 0.3s ease;
         }
 
-        /* 사이버펑크 스캔라인 오버레이 */
+        /* 사이버펑크 스캔라인 효과 */
         body::before {
             content: " ";
             display: block;
             position: absolute;
-            top: 0; left: 0; bottom: 0; right: 0;
+            inset: 0;
             background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
                         linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
             z-index: 999;
@@ -45,7 +43,7 @@
         /* 상단 설정 버튼 바 */
         .controls {
             display: flex;
-            gap: 8px;
+            gap: 6px;
             z-index: 10;
             width: 100%;
             max-width: 450px;
@@ -58,8 +56,8 @@
             border: 1px solid #00ffcc;
             color: #00ffcc;
             font-family: 'Orbitron', sans-serif;
-            font-size: 11px;
-            padding: 8px 12px;
+            font-size: 10px;
+            padding: 7px 9px;
             cursor: pointer;
             text-shadow: 0 0 5px #00ffcc;
             box-shadow: 0 0 8px rgba(0, 255, 204, 0.2);
@@ -78,51 +76,93 @@
             box-shadow: none;
         }
 
-        /* 중앙 속도계 */
-        .container {
-            text-align: center;
+        .cyber-btn.test-active {
+            border-color: #ff0055;
+            color: #ff0055;
+            text-shadow: 0 0 5px #ff0055;
+        }
+
+        /* 중앙 원형 아날로그 + 디지털 계기판 */
+        .gauge-wrapper {
+            position: relative;
+            width: 265px;
+            height: 265px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
             z-index: 10;
             margin: auto 0;
         }
 
+        .gauge-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        /* 게이지 외곽 호 & 바늘 글로우 */
+        #gauge-progress {
+            transition: stroke 0.2s;
+            filter: drop-shadow(0 0 6px #00ffcc);
+        }
+
+        #gauge-needle {
+            transform-origin: 150px 150px;
+            transition: fill 0.2s;
+            filter: drop-shadow(0 0 8px #ff0055);
+        }
+
+        /* 원형 계기판 내부 디지털 readout */
+        .digital-center {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            top: 56%;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
         .title {
-            font-size: 13px;
-            letter-spacing: 4px;
+            font-size: 9px;
+            letter-spacing: 2px;
             color: #ff0055;
-            margin-bottom: 5px;
-            text-shadow: 0 0 10px #ff0055;
+            margin-bottom: 2px;
+            text-shadow: 0 0 8px #ff0055;
         }
 
         #speed {
-            font-size: 96px;
+            font-size: 46px;
             font-weight: 900;
             color: #00ffcc;
-            text-shadow: 0 0 20px #00ffcc, 0 0 40px #00ffcc;
-            margin: 0;
+            text-shadow: 0 0 15px #00ffcc, 0 0 30px #00ffcc;
             line-height: 1;
             font-variant-numeric: tabular-nums;
             transition: color 0.2s;
         }
 
         .unit {
-            font-size: 18px;
+            font-size: 11px;
             color: #8888aa;
-            letter-spacing: 3px;
-            margin-top: 8px;
+            letter-spacing: 2px;
+            margin-top: 4px;
         }
 
         #status {
-            margin-top: 15px;
-            font-size: 11px;
+            margin-top: 6px;
+            font-size: 9px;
             color: #777799;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
+            max-width: 160px;
         }
 
         /* 하단 지도 영역 */
         .map-wrapper {
             width: 100%;
             max-width: 450px;
-            height: 36vh;
+            height: 33vh;
             border: 1px solid #00ffcc;
             box-shadow: 0 0 15px rgba(0, 255, 204, 0.25);
             position: relative;
@@ -135,7 +175,6 @@
             background: #090912;
         }
 
-        /* 지도 밝기/대비 미세 조정으로 네온 라인 강조 */
         .leaflet-tile-pane {
             filter: brightness(0.85) contrast(1.2);
         }
@@ -150,21 +189,23 @@
         #start-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(5, 5, 10, 0.94);
+            background: rgba(5, 5, 10, 0.95);
             z-index: 2000;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             gap: 20px;
+            padding: 20px;
+            text-align: center;
         }
 
         #start-btn {
-            font-size: 18px;
-            padding: 16px 32px;
+            font-size: 16px;
+            padding: 16px 28px;
             border: 2px solid #ff0055;
             color: #ff0055;
-            background: rgba(255, 0, 85, 0.1);
+            background: rgba(255, 0, 85, 0.12);
             text-shadow: 0 0 10px #ff0055;
             box-shadow: 0 0 20px rgba(255, 0, 85, 0.4);
         }
@@ -177,8 +218,13 @@
 
         .danger-mode #speed {
             color: #ff0033 !important;
-            text-shadow: 0 0 20px #ff0033, 0 0 40px #ff0033, 0 0 60px #ff0033 !important;
+            text-shadow: 0 0 15px #ff0033, 0 0 35px #ff0033 !important;
             animation: glitchShake 0.15s infinite;
+        }
+
+        .danger-mode #gauge-progress {
+            stroke: #ff0033 !important;
+            filter: drop-shadow(0 0 8px #ff0033);
         }
 
         .danger-mode .title {
@@ -193,10 +239,9 @@
 
         @keyframes glitchShake {
             0% { transform: translate(0, 0) rotate(0deg); }
-            20% { transform: translate(-3px, 3px) rotate(-1deg); }
-            40% { transform: translate(3px, -2px) rotate(1deg); }
-            60% { transform: translate(-2px, -3px) rotate(0deg); }
-            80% { transform: translate(2px, 2px) rotate(1deg); }
+            25% { transform: translate(-2px, 2px) rotate(-1deg); }
+            50% { transform: translate(2px, -2px) rotate(1deg); }
+            75% { transform: translate(-2px, -2px) rotate(0deg); }
             100% { transform: translate(0, 0) rotate(0deg); }
         }
 
@@ -209,22 +254,48 @@
 <body>
 
     <div id="start-overlay">
-        <div class="title">CYBERPUNK HUD v2.2</div>
+        <div class="title" style="font-size: 13px;">CYBERPUNK ANALOG HUD v3.0</div>
         <button id="start-btn" class="cyber-btn">[ SYSTEM ACTIVATE ]</button>
     </div>
 
     <div class="controls">
         <button id="unit-btn" class="cyber-btn">UNIT: KM/H</button>
-        <button id="limit-btn" class="cyber-btn">LIMIT: 25 KM/H</button>
+        <button id="limit-btn" class="cyber-btn">LIMIT: 25</button>
         <button id="voice-btn" class="cyber-btn">VOICE: ON</button>
-        <button id="reset-path-btn" class="cyber-btn">CLEAR MAP</button>
+        <button id="reset-path-btn" class="cyber-btn">CLEAR</button>
+        <button id="test-btn" class="cyber-btn">TEST</button>
     </div>
 
-    <div class="container">
-        <div class="title">SYS.GPS // VELOCITY</div>
-        <div id="speed">0.0</div>
-        <div class="unit" id="unit-label">KM / H</div>
-        <div id="status">STANDBY...</div>
+    <!-- 원형 아날로그 + 디지털 속도계 -->
+    <div class="gauge-wrapper">
+        <svg class="gauge-svg" viewBox="0 0 300 300">
+            <!-- 외곽 장식 링 -->
+            <circle cx="150" cy="150" r="142" fill="rgba(0, 255, 204, 0.03)" stroke="#1a2639" stroke-width="2" />
+            
+            <!-- 배경 게이지 호 (240도) -->
+            <path id="gauge-bg" fill="none" stroke="#141e2e" stroke-width="10" stroke-linecap="round" />
+            
+            <!-- 실시간 채워지는 네온 진행 호 -->
+            <path id="gauge-progress" fill="none" stroke="#00ffcc" stroke-width="10" stroke-linecap="round" />
+
+            <!-- 눈금과 숫자가 그려질 그룹 -->
+            <g id="gauge-ticks"></g>
+
+            <!-- 회전하는 아날로그 바늘 (기본 0 위치: -120도) -->
+            <g id="gauge-needle" transform="rotate(-120)">
+                <polygon points="147,150 150,34 153,150 150,168" fill="#ff0055" />
+                <circle cx="150" cy="150" r="11" fill="#05050a" stroke="#ff0055" stroke-width="3" />
+                <circle cx="150" cy="150" r="4" fill="#00ffcc" />
+            </g>
+        </svg>
+
+        <!-- 계기판 중앙 디지털 표시 -->
+        <div class="digital-center">
+            <div class="title">VELOCITY</div>
+            <div id="speed">0.0</div>
+            <div class="unit" id="unit-label">KM / H</div>
+            <div id="status">STANDBY</div>
+        </div>
     </div>
 
     <div class="map-wrapper">
@@ -238,20 +309,84 @@
         let limitIndex = 1;
         let lastAlertTime = 0;
         let isFirstFix = true;
+        let isTesting = false;
 
         // 부드러운 속도 애니메이션용 변수
         let targetSpeedKmh = 0;
         let currentDisplayKmh = 0;
 
+        const MAX_GAUGE_SPEED = 60; // 원형 계기판 최대 눈금 (0 ~ 60)
+        const START_ANGLE = -120;   // 시작 각도 (왼쪽 아래)
+        const END_ANGLE = 120;      // 끝 각도 (오른쪽 아래)
+        const TOTAL_ANGLE = END_ANGLE - START_ANGLE; // 240도
+
         const speedElement = document.getElementById('speed');
         const unitLabel = document.getElementById('unit-label');
         const statusElement = document.getElementById('status');
         const bodyElement = document.body;
+        const needleElement = document.getElementById('gauge-needle');
+        const progressArc = document.getElementById('gauge-progress');
 
-        // --- 60fps 부드러운 숫자 카운팅 루프 ---
+        // --- SVG 원형 호 좌표 계산 함수 ---
+        function polarToCartesian(cx, cy, r, angleInDegrees) {
+            const angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
+            return {
+                x: cx + (r * Math.cos(angleInRadians)),
+                y: cy + (r * Math.sin(angleInRadians))
+            };
+        }
+
+        function describeArc(cx, cy, r, startAngle, endAngle) {
+            const start = polarToCartesian(cx, cy, r, endAngle);
+            const end = polarToCartesian(cx, cy, r, startAngle);
+            const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+            return ["M", start.x, start.y, "A", r, r, 0, largeArcFlag, 0, end.x, end.y].join(" ");
+        }
+
+        // --- 원형 눈금 & 숫자 자동 생성 (0 ~ 60) ---
+        function initGaugeDial() {
+            document.getElementById('gauge-bg').setAttribute('d', describeArc(150, 150, 128, START_ANGLE, END_ANGLE));
+            progressArc.setAttribute('d', describeArc(150, 150, 128, START_ANGLE, START_ANGLE));
+
+            const ticksGroup = document.getElementById('gauge-ticks');
+            for (let v = 0; v <= MAX_GAUGE_SPEED; v += 2) {
+                const angle = START_ANGLE + (v / MAX_GAUGE_SPEED) * TOTAL_ANGLE;
+                const isMajor = (v % 10 === 0);
+                const innerR = isMajor ? 108 : 114;
+                const outerR = 120;
+
+                const p1 = polarToCartesian(150, 150, innerR, angle);
+                const p2 = polarToCartesian(150, 150, outerR, angle);
+
+                const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                line.setAttribute("x1", p1.x);
+                line.setAttribute("y1", p1.y);
+                line.setAttribute("x2", p2.x);
+                line.setAttribute("y2", p2.y);
+                line.setAttribute("stroke", isMajor ? "#00ffcc" : "#3a4b66");
+                line.setAttribute("stroke-width", isMajor ? "2.5" : "1.2");
+                ticksGroup.appendChild(line);
+
+                if (isMajor) {
+                    const textPos = polarToCartesian(150, 150, 92, angle);
+                    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    text.setAttribute("x", textPos.x);
+                    text.setAttribute("y", textPos.y);
+                    text.setAttribute("fill", v >= 40 ? "#ff0055" : "#aaddff");
+                    text.setAttribute("font-size", "12");
+                    text.setAttribute("font-weight", "bold");
+                    text.setAttribute("text-anchor", "middle");
+                    text.setAttribute("dominant-baseline", "middle");
+                    text.textContent = v;
+                    ticksGroup.appendChild(text);
+                }
+            }
+        }
+        initGaugeDial();
+
+        // --- 60fps 부드러운 바늘 + 숫자 애니메이션 루프 ---
         function animateSpeed() {
             const diff = targetSpeedKmh - currentDisplayKmh;
-            
             if (Math.abs(diff) > 0.05) {
                 currentDisplayKmh += diff * 0.18;
             } else {
@@ -262,21 +397,30 @@
                 ? currentDisplayKmh 
                 : (currentDisplayKmh * 0.621371);
 
+            // 1. 중앙 디지털 숫자 갱신
             speedElement.innerText = shownValue.toFixed(1);
+
+            // 2. 아날로그 바늘 & 게이지 호 각도 계산 (최대 60까지만 회전)
+            const clampedValue = Math.min(Math.max(shownValue, 0), MAX_GAUGE_SPEED);
+            const currentAngle = START_ANGLE + (clampedValue / MAX_GAUGE_SPEED) * TOTAL_ANGLE;
+            
+            needleElement.setAttribute('transform', `rotate(${currentAngle})`);
+            if (currentAngle > START_ANGLE + 0.5) {
+                progressArc.setAttribute('d', describeArc(150, 150, 128, START_ANGLE, currentAngle));
+            } else {
+                progressArc.setAttribute('d', '');
+            }
+
             requestAnimationFrame(animateSpeed);
         }
         requestAnimationFrame(animateSpeed);
 
-        // --- Esri 무료 다크 그레이 지도 (API 키 불필요) ---
+        // --- Esri 무료 다크 그레이 지도 ---
         const map = L.map('map', { zoomControl: false }).setView([37.654, 126.684], 16);
-        
-        // 다크 배경 타일
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
             attribution: 'Tiles &copy; Esri',
             maxZoom: 16
         }).addTo(map);
-
-        // 도로 및 지명 라벨 오버레이 타일
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
             maxZoom: 16
         }).addTo(map);
@@ -296,13 +440,13 @@
             opacity: 0.9
         }).addTo(map);
 
-        // --- 한국어 보이스 출력 ---
+        // --- 한국어 TTS 출력 함수 ---
         function speak(text) {
             if (!voiceEnabled || !('speechSynthesis' in window)) return;
             window.speechSynthesis.cancel();
             const msg = new SpeechSynthesisUtterance(text);
             msg.lang = 'ko-KR';
-            msg.rate = 1.08;
+            msg.rate = 1.05;
             msg.pitch = 1.0;
             window.speechSynthesis.speak(msg);
         }
@@ -318,7 +462,7 @@
         document.getElementById('limit-btn').addEventListener('click', (e) => {
             limitIndex = (limitIndex + 1) % speedLimits.length;
             const currentLimit = speedLimits[limitIndex];
-            e.target.innerText = `LIMIT: ${currentLimit} KM/H`;
+            e.target.innerText = `LIMIT: ${currentLimit}`;
             speak(`경고 속도를 시속 ${currentLimit}킬로미터로 설정했습니다.`);
         });
 
@@ -335,10 +479,48 @@
             speak('주행 경로를 초기화했습니다.');
         });
 
-        // --- 시스템 시작 및 GPS 연결 ---
+        // --- 실내 바늘 테스트 시뮬레이션 버튼 ---
+        document.getElementById('test-btn').addEventListener('click', (e) => {
+            if (isTesting) return;
+            isTesting = true;
+            e.target.classList.add('test-active');
+            statusElement.innerText = "SIMULATION MODE";
+            
+            targetSpeedKmh = 46; // 바늘이 46까지 상승
+            checkDangerState(46);
+
+            setTimeout(() => {
+                targetSpeedKmh = 0; // 다시 0으로 복귀
+                checkDangerState(0);
+                isTesting = false;
+                e.target.classList.remove('test-active');
+                statusElement.innerText = "ONLINE";
+            }, 2200);
+        });
+
+        // 경고 모드 체크 공통 함수
+        function checkDangerState(speedKmh) {
+            const limitKmh = speedLimits[limitIndex];
+            if (speedKmh > limitKmh) {
+                bodyElement.classList.add('danger-mode');
+                statusElement.innerText = `⚠️ OVER > ${limitKmh}`;
+
+                const now = Date.now();
+                if (!isTesting && now - lastAlertTime > 8000) {
+                    speak(`경고. 현재 시속 ${Math.round(speedKmh)}킬로미터. 속도를 줄이세요.`);
+                    lastAlertTime = now;
+                }
+            } else {
+                bodyElement.classList.remove('danger-mode');
+                if (!isTesting) statusElement.innerText = "ONLINE";
+            }
+        }
+
+        // --- 시스템 시작 버튼 (요청한 TTS 안내 멘트 실행) ---
         document.getElementById('start-btn').addEventListener('click', async () => {
             document.getElementById('start-overlay').style.display = 'none';
-            speak('시스템 가동. GPS 신호를 연결합니다.');
+
+            speak("운전할 때, 졸리거나 아프면 즉시 운전을 중단하고 의사와 상담을 받아주십시오. 무면허 운전은 위험합니다. GPS가 연결되었습니다.");
 
             if ('wakeLock' in navigator) {
                 try {
@@ -353,11 +535,11 @@
 
         function startGPS() {
             if (!('geolocation' in navigator)) {
-                statusElement.innerText = "GPS NOT SUPPORTED";
+                statusElement.innerText = "NO GPS";
                 return;
             }
 
-            statusElement.innerText = "SEARCHING GPS SIGNAL...";
+            statusElement.innerText = "SEARCHING...";
 
             navigator.geolocation.watchPosition(
                 (position) => {
@@ -368,34 +550,21 @@
                     if (isFirstFix) {
                         map.setView(pos, 16);
                         isFirstFix = false;
-                        speak('GPS 연결이 완료되었습니다.');
                     } else {
                         map.panTo(pos);
                     }
                     pathCoords.push(pos);
                     pathLine.setLatLngs(pathCoords);
 
-                    let speedMs = speed || 0;
-                    let rawKmh = speedMs * 3.6;
-                    targetSpeedKmh = rawKmh < 1.5 ? 0 : rawKmh;
-
-                    const limitKmh = speedLimits[limitIndex];
-                    if (targetSpeedKmh > limitKmh) {
-                        bodyElement.classList.add('danger-mode');
-                        statusElement.innerText = `⚠️ OVERLOAD WARNING: > ${limitKmh} KM/H`;
-
-                        const now = Date.now();
-                        if (now - lastAlertTime > 8000) {
-                            speak(`경고. 현재 시속 ${Math.round(targetSpeedKmh)}킬로미터. 속도를 줄이세요.`);
-                            lastAlertTime = now;
-                        }
-                    } else {
-                        bodyElement.classList.remove('danger-mode');
-                        statusElement.innerText = "ONLINE // TRACKING ACTIVE";
+                    if (!isTesting) {
+                        let speedMs = speed || 0;
+                        let rawKmh = speedMs * 3.6;
+                        targetSpeedKmh = rawKmh < 1.5 ? 0 : rawKmh;
+                        checkDangerState(targetSpeedKmh);
                     }
                 },
                 (error) => {
-                    statusElement.innerText = "GPS ERROR: " + error.message;
+                    statusElement.innerText = "GPS ERR: " + error.code;
                 },
                 { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
             );
