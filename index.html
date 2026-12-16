@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>IANAVI</title>
+    <title>SMART NAVI HUD</title>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -15,8 +15,8 @@
         body {
             margin: 0;
             padding: 12px;
-            background-color: #0b0d12;
-            color: #ffffff;
+            background-color: #0f141e;
+            color: #f8fafc;
             font-family: 'Noto Sans KR', sans-serif;
             display: flex;
             flex-direction: column;
@@ -35,16 +35,18 @@
             justify-content: space-between;
             align-items: center;
             padding: 4px 6px 8px;
-            border-bottom: 1px solid #222630;
+            border-bottom: 1px solid #242e42;
             z-index: 10;
         }
 
-        .sys-badge {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 12px;
+        .mode-label {
+            font-size: 13px;
             font-weight: 900;
-            color: #ef4444;
-            letter-spacing: 1px;
+            color: #38bdf8;
+        }
+
+        body.car-mode .mode-label {
+            color: #60a5fa;
         }
 
         #clock {
@@ -55,7 +57,7 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* 상단 설정 버튼 바 */
+        /* 상단 컨트롤 바 */
         .controls {
             display: flex;
             gap: 6px;
@@ -68,8 +70,8 @@
         }
 
         .nav-btn {
-            background: #161a24;
-            border: 1px solid #2d3446;
+            background: #1b2334;
+            border: 1px solid #334155;
             color: #f1f5f9;
             font-family: 'Noto Sans KR', sans-serif;
             font-size: 11px;
@@ -81,20 +83,31 @@
         }
 
         .nav-btn:active {
-            background: #ef4444;
-            border-color: #ef4444;
+            background: #2563eb;
+            border-color: #2563eb;
             color: #ffffff;
         }
 
+        .switch-btn {
+            background: #0284c7;
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+
+        body.car-mode .switch-btn {
+            background: #2563eb;
+            border-color: #60a5fa;
+        }
+
         .nav-btn.off {
-            background: #10131a;
-            border-color: #1e2330;
+            background: #121722;
+            border-color: #222b3d;
             color: #64748b;
         }
 
         .nav-btn.test-active {
-            background: #ef4444;
-            border-color: #ef4444;
+            background: #ea580c;
+            border-color: #fb923c;
             color: #ffffff;
         }
 
@@ -148,16 +161,56 @@
             transform: translate(-50%, 0);
         }
 
-        /* 중앙 머슬카 스타일 원형 아날로그 + 대형 디지털 클러스터 (0 ~ 200) */
+        /* 중앙 원형 아날로그 + 디지털 계기판 */
         .gauge-wrapper {
             position: relative;
-            width: 268px;
-            height: 268px;
+            width: 264px;
+            height: 264px;
             display: flex;
             justify-content: center;
             align-items: center;
             z-index: 10;
             margin: auto 0;
+            border-radius: 50%;
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        /* 자전거 30 초과 / 자동차 130 초과 시 불오르는 이펙트 */
+        body.blaze-mode .gauge-wrapper {
+            box-shadow:
+                0 0 28px rgba(255, 106, 0, 0.95),
+                0 0 60px rgba(239, 68, 68, 0.85),
+                0 -16px 40px rgba(255, 180, 0, 0.75);
+            animation: fireFlicker 0.14s infinite alternate;
+        }
+
+        body.blaze-mode #speed {
+            color: #fde047 !important;
+            text-shadow:
+                0 0 12px #ff6a00,
+                0 0 28px #ef4444,
+                0 -4px 18px #facc15;
+        }
+
+        body.blaze-mode #gauge-progress {
+            stroke: #ff5500 !important;
+        }
+
+        @keyframes fireFlicker {
+            0% {
+                transform: scale(1.02) translateY(-1px);
+                box-shadow:
+                    0 0 26px rgba(255, 90, 0, 0.9),
+                    0 0 55px rgba(239, 68, 68, 0.8),
+                    0 -14px 36px rgba(251, 191, 36, 0.75);
+            }
+            100% {
+                transform: scale(1.045) translateY(-3px);
+                box-shadow:
+                    0 0 36px rgba(255, 130, 0, 1),
+                    0 0 72px rgba(220, 38, 38, 0.95),
+                    0 -22px 48px rgba(253, 224, 71, 0.9);
+            }
         }
 
         .gauge-svg {
@@ -168,7 +221,6 @@
 
         #gauge-needle {
             transform-origin: 150px 150px;
-            filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.8));
         }
 
         .digital-center {
@@ -185,13 +237,11 @@
 
         #speed {
             font-family: 'Orbitron', sans-serif;
-            font-size: 56px;
+            font-size: 54px;
             font-weight: 900;
             color: #ffffff;
             line-height: 1;
-            letter-spacing: -1px;
             font-variant-numeric: tabular-nums;
-            text-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
             transition: color 0.15s, text-shadow 0.15s;
         }
 
@@ -199,7 +249,7 @@
             font-family: 'Orbitron', sans-serif;
             font-size: 11px;
             font-weight: 700;
-            color: #ef4444;
+            color: #94a3b8;
             letter-spacing: 2px;
             margin-top: 6px;
         }
@@ -209,10 +259,10 @@
             width: 100%;
             max-width: 450px;
             height: 33vh;
-            border: 2px solid #222630;
+            border: 2px solid #242e42;
             border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
             position: relative;
             z-index: 10;
         }
@@ -233,7 +283,7 @@
         #start-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(11, 13, 18, 0.97);
+            background: rgba(15, 20, 30, 0.97);
             z-index: 2000;
             display: flex;
             flex-direction: column;
@@ -261,20 +311,18 @@
             padding: 15px 34px;
             border: none;
             border-radius: 12px;
-            background: #ef4444;
+            background: #2563eb;
             color: #ffffff;
-            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.45);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
             cursor: pointer;
         }
 
-        /* 과속 경고 강조 */
         .danger-mode {
-            background-color: #200a0e !important;
+            background-color: #220c10 !important;
         }
 
         .danger-mode #speed {
-            color: #ff3b3b !important;
-            text-shadow: 0 0 22px rgba(255, 59, 59, 0.7);
+            color: #f87171 !important;
         }
 
         .danger-mode .map-wrapper {
@@ -285,13 +333,13 @@
 <body>
 
     <div id="start-overlay">
-        <div class="start-title">IANAVI</div>
+        <div class="start-title">GPS 스마트 내비게이션 속도계</div>
         <div class="start-desc">음성 안내와 화면 꺼짐 방지를 위해 시작 버튼을 눌러주세요.</div>
-        <button id="start-btn">START</button>
+        <button id="start-btn">주행 시작하기</button>
     </div>
 
     <div class="top-header">
-        <div class="sys-badge">SPEED</div>
+        <div class="mode-label" id="mode-indicator">모드: 자전거 (0~60)</div>
         <div id="clock">00:00:00</div>
     </div>
 
@@ -299,6 +347,7 @@
     <div id="school-banner">스쿨존 진입 구역입니다. 서행하십시오.</div>
 
     <div class="controls">
+        <button id="mode-btn" class="nav-btn switch-btn">자전거 / 차 전환</button>
         <button id="unit-btn" class="nav-btn">KM/H</button>
         <button id="limit-btn" class="nav-btn">제한: 25</button>
         <button id="voice-btn" class="nav-btn">음성: ON</button>
@@ -306,23 +355,18 @@
         <button id="test-btn" class="nav-btn">테스트</button>
     </div>
 
-    <!-- 원형 아날로그(0~200) + 대형 디지털 속도계 -->
+    <!-- 원형 아날로그 + 디지털 속도계 -->
     <div class="gauge-wrapper">
         <svg class="gauge-svg" viewBox="0 0 300 300">
-            <!-- 외곽 베젤 -->
-            <circle cx="150" cy="150" r="144" fill="#12151e" stroke="#2a303d" stroke-width="2.5" />
-            <circle cx="150" cy="150" r="136" fill="none" stroke="#1b202b" stroke-width="1" />
-            <!-- 배경 트랙 -->
-            <path id="gauge-bg" fill="none" stroke="#1e2330" stroke-width="10" stroke-linecap="butt" />
-            <!-- 실시간 레드/화이트 게이지 호 -->
-            <path id="gauge-progress" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="butt" />
-            <!-- 0 ~ 200 눈금 및 숫자 -->
+            <circle cx="150" cy="150" r="144" fill="#131926" stroke="#28344b" stroke-width="2.5" />
+            <path id="gauge-bg" fill="none" stroke="#232d42" stroke-width="10" stroke-linecap="round" />
+            <path id="gauge-progress" fill="none" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" />
             <g id="gauge-ticks"></g>
 
             <!-- 회전하는 계기판 바늘 -->
             <g id="gauge-needle" transform="rotate(-125)">
                 <polygon points="146,150 150,28 154,150 150,168" fill="#ef4444" />
-                <circle cx="150" cy="150" r="12" fill="#181c26" stroke="#ef4444" stroke-width="3" />
+                <circle cx="150" cy="150" r="12" fill="#182030" stroke="#ef4444" stroke-width="3" />
                 <circle cx="150" cy="150" r="4" fill="#ffffff" />
             </g>
         </svg>
@@ -338,10 +382,14 @@
     </div>
 
     <script>
+        let vehicleMode = 'BIKE'; // 'BIKE' (0~60, 불 30 초과) | 'CAR' (0~200, 불 130 초과)
         let unit = 'KM/H';
         let voiceEnabled = true;
-        const speedLimits = [20, 25, 30, 50, 60, 80, 100, null];
+
+        const bikeLimits = [20, 25, 30, 35, 40, null];
+        const carLimits = [30, 50, 60, 80, 100, 110, 130, null];
         let limitIndex = 1;
+
         let lastAlertTime = 0;
         let isFirstFix = true;
         let isTesting = false;
@@ -351,13 +399,12 @@
         let inSchoolZone = false;
         let schoolZoneLayer = L.layerGroup();
 
-        // 클러스터 순차 고속 카운팅용 변수
+        // 1단위 순차 고속 카운팅용 변수
         let targetSpeedKmh = 0;
         let currentDisplayKmh = 0;
         let lastShownInt = 0;
         let lastFrameTime = performance.now();
 
-        const MAX_GAUGE_SPEED = 200;
         const START_ANGLE = -125;
         const END_ANGLE = 125;
         const TOTAL_ANGLE = END_ANGLE - START_ANGLE;
@@ -367,8 +414,22 @@
         const bodyElement = document.body;
         const needleElement = document.getElementById('gauge-needle');
         const progressArc = document.getElementById('gauge-progress');
+        const limitBtn = document.getElementById('limit-btn');
+        const modeIndicator = document.getElementById('mode-indicator');
 
-        // 1. 실시간 디지털 시계
+        function getMaxGaugeSpeed() {
+            return vehicleMode === 'BIKE' ? 60 : 200;
+        }
+
+        function getBlazeThreshold() {
+            return vehicleMode === 'BIKE' ? 30 : 130;
+        }
+
+        function getCurrentLimits() {
+            return vehicleMode === 'BIKE' ? bikeLimits : carLimits;
+        }
+
+        // 1. 실시간 시계
         function updateClock() {
             const now = new Date();
             const hh = String(now.getHours()).padStart(2, '0');
@@ -379,7 +440,7 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        // 2. 원형 계기판 눈금 & 숫자 생성 (0 ~ 200)
+        // 2. 원형 계기판 눈금 & 숫자 생성 (모드 변경 시 재구성)
         function polarToCartesian(cx, cy, r, angleInDegrees) {
             const angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
             return {
@@ -396,15 +457,20 @@
         }
 
         function initGaugeDial() {
+            const maxSpeed = getMaxGaugeSpeed();
+            const stepMinor = vehicleMode === 'BIKE' ? 2 : 5;
+            const stepMajor = vehicleMode === 'BIKE' ? 10 : 20;
+
             document.getElementById('gauge-bg').setAttribute('d', describeArc(150, 150, 128, START_ANGLE, END_ANGLE));
-            progressArc.setAttribute('d', describeArc(150, 150, 128, START_ANGLE, START_ANGLE));
+            progressArc.setAttribute('stroke', vehicleMode === 'BIKE' ? '#38bdf8' : '#3b82f6');
 
             const ticksGroup = document.getElementById('gauge-ticks');
-            for (let v = 0; v <= MAX_GAUGE_SPEED; v += 5) {
-                const angle = START_ANGLE + (v / MAX_GAUGE_SPEED) * TOTAL_ANGLE;
-                const isMajor = (v % 20 === 0);
-                const isMedium = (v % 10 === 0 && !isMajor);
-                const innerR = isMajor ? 106 : (isMedium ? 111 : 116);
+            ticksGroup.innerHTML = '';
+
+            for (let v = 0; v <= maxSpeed; v += stepMinor) {
+                const angle = START_ANGLE + (v / maxSpeed) * TOTAL_ANGLE;
+                const isMajor = (v % stepMajor === 0);
+                const innerR = isMajor ? 106 : 115;
                 const outerR = 121;
 
                 const p1 = polarToCartesian(150, 150, innerR, angle);
@@ -415,7 +481,7 @@
                 line.setAttribute("y1", p1.y);
                 line.setAttribute("x2", p2.x);
                 line.setAttribute("y2", p2.y);
-                line.setAttribute("stroke", v >= 140 ? "#ef4444" : (isMajor ? "#ffffff" : "#475569"));
+                line.setAttribute("stroke", v > getBlazeThreshold() ? "#fb923c" : (isMajor ? "#f8fafc" : "#475569"));
                 line.setAttribute("stroke-width", isMajor ? "2.5" : "1.2");
                 ticksGroup.appendChild(line);
 
@@ -424,7 +490,7 @@
                     const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
                     text.setAttribute("x", textPos.x);
                     text.setAttribute("y", textPos.y);
-                    text.setAttribute("fill", v >= 140 ? "#ef4444" : "#f1f5f9");
+                    text.setAttribute("fill", v > getBlazeThreshold() ? "#fb923c" : "#e2e8f0");
                     text.setAttribute("font-size", "11");
                     text.setAttribute("font-weight", "900");
                     text.setAttribute("font-family", "Orbitron, sans-serif");
@@ -435,18 +501,43 @@
                 }
             }
         }
-        initGaugeDial();
 
-        // 3. SRT 클러스터식 고속 순차 스윕 엔진 (숫자가 1단위로 빠짐없이 빠르게 올라감)
+        function syncLimitButtonText() {
+            const currentLimit = getCurrentLimits()[limitIndex];
+            if (currentLimit === null) {
+                limitBtn.innerText = '제한: 없음';
+                limitBtn.classList.add('off');
+            } else {
+                limitBtn.innerText = `제한: ${currentLimit}`;
+                limitBtn.classList.remove('off');
+            }
+        }
+
+        function applyVehicleMode() {
+            const isCar = vehicleMode === 'CAR';
+            bodyElement.classList.toggle('car-mode', isCar);
+            modeIndicator.innerText = isCar ? '모드: 자동차 (0~200)' : '모드: 자전거 (0~60)';
+            limitIndex = 1; // 자전거 25 / 자동차 50
+            syncLimitButtonText();
+            initGaugeDial();
+            if (!isFirstFix) {
+                map.setZoom(isCar ? 15 : 16);
+            }
+            checkSpeedStates(currentDisplayKmh);
+        }
+
+        initGaugeDial();
+        syncLimitButtonText();
+
+        // 3. 1단위 순차 카운팅 + 바늘 회전 루프
         function animateSpeed(now) {
             const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
             lastFrameTime = now;
 
             const diff = targetSpeedKmh - currentDisplayKmh;
             if (Math.abs(diff) > 0.01) {
-                // 차이 크기에 비례해 빠르고 역동적으로 추적하되 프레임당 최대 1.0단위 이내로 제한해 모든 중간 정수를 거쳐감
-                const dynamicSpeed = Math.max(24, Math.abs(diff) * 5.2);
-                const maxStepPerFrame = 0.95; // 한 프레임에 1 이상 점프하지 않도록 제한 -> 10,11,12,13... 순서대로 출력
+                const dynamicSpeed = Math.max(26, Math.abs(diff) * 5.5);
+                const maxStepPerFrame = 0.95;
                 const step = Math.min(dynamicSpeed * dt, maxStepPerFrame);
 
                 if (Math.abs(diff) <= step) {
@@ -468,9 +559,12 @@
                 lastShownInt = currentInt;
             }
 
-            // 바늘 및 게이지 호 동기화
-            const clampedValue = Math.min(Math.max(shownValue, 0), MAX_GAUGE_SPEED);
-            const currentAngle = START_ANGLE + (clampedValue / MAX_GAUGE_SPEED) * TOTAL_ANGLE;
+            // 불오르는 이펙트 실시간 반영 (자전거 30 초과 / 자동차 130 초과)
+            bodyElement.classList.toggle('blaze-mode', currentDisplayKmh > getBlazeThreshold());
+
+            const maxGauge = getMaxGaugeSpeed();
+            const clampedValue = Math.min(Math.max(shownValue, 0), maxGauge);
+            const currentAngle = START_ANGLE + (clampedValue / maxGauge) * TOTAL_ANGLE;
             
             needleElement.setAttribute('transform', `rotate(${currentAngle})`);
             if (currentAngle > START_ANGLE + 0.5) {
@@ -484,7 +578,7 @@
         requestAnimationFrame(animateSpeed);
 
         // 4. 밝은 도로 지도 (줌 19까지 깨짐 없음)
-        const map = L.map('map', { zoomControl: false }).setView([37.654, 126.684], 15);
+        const map = L.map('map', { zoomControl: false }).setView([37.654, 126.684], 16);
         L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap',
             maxZoom: 19
@@ -494,7 +588,7 @@
 
         const riderMarker = L.circleMarker([37.654, 126.684], {
             radius: 8,
-            fillColor: '#ef4444',
+            fillColor: '#2563eb',
             color: '#ffffff',
             weight: 3,
             fillOpacity: 1
@@ -585,6 +679,12 @@
         }
 
         // 7. 버튼 이벤트
+        document.getElementById('mode-btn').addEventListener('click', () => {
+            vehicleMode = (vehicleMode === 'BIKE') ? 'CAR' : 'BIKE';
+            applyVehicleMode();
+            speak(vehicleMode === 'CAR' ? '자동차 모드로 전환합니다.' : '자전거 모드로 전환합니다.');
+        });
+
         document.getElementById('unit-btn').addEventListener('click', (e) => {
             unit = (unit === 'KM/H') ? 'MPH' : 'KM/H';
             e.target.innerText = unit;
@@ -592,18 +692,15 @@
             speak(`속도 단위를 ${unit === 'KM/H' ? '킬로미터' : '마일'}로 변경합니다.`);
         });
 
-        document.getElementById('limit-btn').addEventListener('click', (e) => {
-            limitIndex = (limitIndex + 1) % speedLimits.length;
-            const currentLimit = speedLimits[limitIndex];
-            
+        limitBtn.addEventListener('click', () => {
+            const limits = getCurrentLimits();
+            limitIndex = (limitIndex + 1) % limits.length;
+            syncLimitButtonText();
+            const currentLimit = limits[limitIndex];
             if (currentLimit === null) {
-                e.target.innerText = '제한: 없음';
-                e.target.classList.add('off');
                 bodyElement.classList.remove('danger-mode');
                 speak('속도 제한을 해제했습니다.');
             } else {
-                e.target.innerText = `제한: ${currentLimit}`;
-                e.target.classList.remove('off');
                 speak(`경고 속도를 시속 ${currentLimit}킬로미터로 설정했습니다.`);
             }
         });
@@ -621,28 +718,28 @@
             speak('주행 경로를 초기화했습니다.');
         });
 
-        // 테스트 버튼: 0에서 85km/h까지 머슬카 클러스터처럼 1단위로 쭉 치고 올라갔다 내려오는 시뮬레이션
+        // 테스트 버튼: 현재 모드 기준 불오르는 속도(자전거 42 / 자동차 155)까지 1단위로 상승 테스트
         document.getElementById('test-btn').addEventListener('click', (e) => {
             if (isTesting) return;
             isTesting = true;
             e.target.classList.add('test-active');
-            
-            targetSpeedKmh = 85;
-            checkDangerState(85);
-            bodyElement.classList.add('school-zone-active');
-            speak("스쿨존에 진입하셨습니다. 서행하십시오.");
+
+            const testPeak = vehicleMode === 'BIKE' ? 42 : 155;
+            targetSpeedKmh = testPeak;
+            checkSpeedStates(testPeak);
 
             setTimeout(() => {
                 targetSpeedKmh = 0;
-                checkDangerState(0);
-                if (!inSchoolZone) bodyElement.classList.remove('school-zone-active');
+                checkSpeedStates(0);
                 isTesting = false;
                 e.target.classList.remove('test-active');
-            }, 2200);
+            }, 2400);
         });
 
-        function checkDangerState(speedKmh) {
-            const limitKmh = speedLimits[limitIndex];
+        function checkSpeedStates(speedKmh) {
+            bodyElement.classList.toggle('blaze-mode', speedKmh > getBlazeThreshold());
+
+            const limitKmh = getCurrentLimits()[limitIndex];
             if (limitKmh === null) {
                 bodyElement.classList.remove('danger-mode');
                 return;
@@ -688,7 +785,7 @@
 
                     riderMarker.setLatLng(pos);
                     if (isFirstFix) {
-                        map.setView(pos, 15);
+                        map.setView(pos, vehicleMode === 'CAR' ? 15 : 16);
                         isFirstFix = false;
                     } else {
                         map.panTo(pos);
@@ -702,8 +799,9 @@
                     if (!isTesting) {
                         let speedMs = speed || 0;
                         let rawKmh = speedMs * 3.6;
-                        targetSpeedKmh = rawKmh < 1.5 ? 0 : rawKmh;
-                        checkDangerState(targetSpeedKmh);
+                        const minThreshold = vehicleMode === 'BIKE' ? 1.5 : 2.5;
+                        targetSpeedKmh = rawKmh < minThreshold ? 0 : rawKmh;
+                        checkSpeedStates(targetSpeedKmh);
                     }
                 },
                 (error) => {
