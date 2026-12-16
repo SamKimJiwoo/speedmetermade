@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SMART NAVI HUD</title>
+    <title>스마트 속도계 IANAVI</title>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -762,7 +762,7 @@
         document.getElementById('start-btn').addEventListener('click', async () => {
             document.getElementById('start-overlay').style.display = 'none';
 
-            speak("주행 중 졸리거나 몸에 이상이 느껴지면 즉시 주행을 중단하고 휴식을 취하십시오. 무면허 운전은 위험합니다. GPS가 연결되었습니다.");
+            speak("주행 중 피곤하거나 몸에 이상이 느껴지면 즉시 주행을 중단하고 휴식을 취하십시오. 무면허 운전은 위험합니다. GPS가 연결되었습니다.");
 
             if ('wakeLock' in navigator) {
                 try {
